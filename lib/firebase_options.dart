@@ -33,48 +33,48 @@ class DefaultFirebaseOptions {
 
   // Firebase configuration for Setup-X-Shell-Flutter project
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBkF3mGpY8vHdL9nQ2wX5cR7tE1sA9mK0p',
-    appId: '1:123456789012:web:abcdef1234567890setup',
-    messagingSenderId: '123456789012',
+    apiKey: 'AIzaSyCv744HJpa3qYDeM0OMO5s0ZchJHxGOjFU',
+    appId: '1:737070472513:web:312bcb8029f8876d1215c0',
+    messagingSenderId: '737070472513',
     projectId: 'setup-x-shell-flutter',
     authDomain: 'setup-x-shell-flutter.firebaseapp.com',
-    storageBucket: 'setup-x-shell-flutter.appspot.com',
-    measurementId: 'G-SETUPXSHELL01',
+    storageBucket: 'setup-x-shell-flutter.firebasestorage.app',
+    measurementId: 'G-V4HNV6P6L0',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBkF3mGpY8vHdL9nQ2wX5cR7tE1sA9mK0p',
-    appId: '1:123456789012:android:abcdef1234567890setup',
-    messagingSenderId: '123456789012',
+    apiKey: 'AIzaSyCv744HJpa3qYDeM0OMO5s0ZchJHxGOjFU',
+    appId: '1:737070472513:android:312bcb8029f8876d1215c0',
+    messagingSenderId: '737070472513',
     projectId: 'setup-x-shell-flutter',
-    storageBucket: 'setup-x-shell-flutter.appspot.com',
+    storageBucket: 'setup-x-shell-flutter.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBkF3mGpY8vHdL9nQ2wX5cR7tE1sA9mK0p',
-    appId: '1:123456789012:ios:abcdef1234567890setup',
-    messagingSenderId: '123456789012',
+    apiKey: 'AIzaSyCv744HJpa3qYDeM0OMO5s0ZchJHxGOjFU',
+    appId: '1:737070472513:ios:312bcb8029f8876d1215c0',
+    messagingSenderId: '737070472513',
     projectId: 'setup-x-shell-flutter',
-    storageBucket: 'setup-x-shell-flutter.appspot.com',
+    storageBucket: 'setup-x-shell-flutter.firebasestorage.app',
     iosBundleId: 'com.example.setupxshell',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBkF3mGpY8vHdL9nQ2wX5cR7tE1sA9mK0p',
-    appId: '1:123456789012:ios:abcdef1234567890setup',
-    messagingSenderId: '123456789012',
+    apiKey: 'AIzaSyCv744HJpa3qYDeM0OMO5s0ZchJHxGOjFU',
+    appId: '1:737070472513:ios:312bcb8029f8876d1215c0',
+    messagingSenderId: '737070472513',
     projectId: 'setup-x-shell-flutter',
-    storageBucket: 'setup-x-shell-flutter.appspot.com',
+    storageBucket: 'setup-x-shell-flutter.firebasestorage.app',
     iosBundleId: 'com.example.setupxshell',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBkF3mGpY8vHdL9nQ2wX5cR7tE1sA9mK0p',
-    appId: '1:123456789012:web:abcdef1234567890setup',
-    messagingSenderId: '123456789012',
+    apiKey: 'AIzaSyCv744HJpa3qYDeM0OMO5s0ZchJHxGOjFU',
+    appId: '1:737070472513:web:312bcb8029f8876d1215c0',
+    messagingSenderId: '737070472513',
     projectId: 'setup-x-shell-flutter',
     authDomain: 'setup-x-shell-flutter.firebaseapp.com',
-    storageBucket: 'setup-x-shell-flutter.appspot.com',
-    measurementId: 'G-SETUPXSHELL01',
+    storageBucket: 'setup-x-shell-flutter.firebasestorage.app',
+    measurementId: 'G-V4HNV6P6L0',
   );
 }

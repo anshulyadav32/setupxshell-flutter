@@ -2,6 +2,11 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import '../services/firebase_service.dart';
+import '../utils/responsive_utils.dart';
+import '../utils/platform_utils.dart';
+import '../widgets/responsive_layout.dart';
+import '../widgets/platform_navigation.dart';
+import '../widgets/platform_input.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -145,193 +150,421 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final user = FirebaseService.currentUser;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('SetupXShell'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _signOut,
-            tooltip: 'Sign Out',
+    return PlatformNavigation(
+      title: 'SetupXShell',
+      actions: [
+        IconButton(
+          icon: Icon(
+            Icons.logout, 
+            color: PlatformUtils.platformColor,
+            size: ResponsiveUtils.getResponsiveIconSize(context, 24),
           ),
-        ],
+          onPressed: _signOut,
+          tooltip: 'Sign Out',
+        ),
+      ],
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white,
+              PlatformUtils.platformColor.withOpacity(0.05),
+            ],
+          ),
+        ),
+        child: ResponsiveLayout(
+          mobile: _buildMobileLayout(context),
+          tablet: _buildTabletLayout(context),
+          desktop: _buildDesktopLayout(context),
+        ),
       ),
-      body: Column(
+    );
+  }
+
+  Widget _buildMobileLayout(BuildContext context) {
+    return Column(
+      children: [
+        _buildUserInfoCard(context),
+        Expanded(child: _buildMessagesSection(context)),
+        _buildMessageInput(context),
+      ],
+    );
+  }
+
+  Widget _buildTabletLayout(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: _buildUserInfoCard(context),
+        ),
+        Expanded(
+          flex: 2,
+          child: Column(
+            children: [
+              Expanded(child: _buildMessagesSection(context)),
+              _buildMessageInput(context),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: _buildUserInfoCard(context),
+        ),
+        Expanded(
+          flex: 3,
+          child: Column(
+            children: [
+              Expanded(child: _buildMessagesSection(context)),
+              _buildMessageInput(context),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserInfoCard(BuildContext context) {
+    final user = FirebaseService.currentUser;
+    
+    return PlatformCard(
+      margin: ResponsiveUtils.getResponsiveMargin(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // User Info Card
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.blue.shade200),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Welcome!',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                decoration: BoxDecoration(
+                  color: PlatformUtils.platformColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(PlatformUtils.platformBorderRadius),
                 ),
-                const SizedBox(height: 8),
-                Text('Email: ${user?.email ?? 'N/A'}'),
-                if (user?.email != null)
-                  Row(
-                    children: [
-                      Icon(
-                        _isEmailVerified ? Icons.verified : Icons.warning,
-                        color: _isEmailVerified ? Colors.green : Colors.orange,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _isEmailVerified ? 'Email Verified' : 'Email Not Verified',
-                        style: TextStyle(
-                          color: _isEmailVerified ? Colors.green : Colors.orange,
-                          fontSize: 12,
-                        ),
-                      ),
-                      if (!_isEmailVerified) ...[
-                        const SizedBox(width: 8),
-                        TextButton(
-                          onPressed: () async {
-                            await FirebaseService.sendEmailVerification();
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Verification email sent!'),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            }
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            minimumSize: Size.zero,
-                          ),
-                          child: const Text(
-                            'Verify',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                Text('Phone: ${user?.phoneNumber ?? 'N/A'}'),
-                Text('UID: ${user?.uid ?? 'N/A'}'),
-                const SizedBox(height: 8),
-                Row(
+                child: Icon(
+                  PlatformUtils.platformIcon,
+                  color: PlatformUtils.platformColor,
+                  size: ResponsiveUtils.getResponsiveIconSize(context, 24),
+                ),
+              ),
+              SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 16)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.cloud, color: Colors.green),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Firebase Connected',
+                    ResponsiveText(
+                      'Welcome!',
                       style: TextStyle(
-                        color: Colors.green,
+                        fontSize: ResponsiveUtils.getResponsiveFontSize(context, 24),
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF1F2937),
+                      ),
+                    ),
+                    ResponsiveText(
+                      user?.email ?? 'N/A',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: ResponsiveUtils.getResponsiveFontSize(context, 16),
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 4)),
+                    ResponsiveText(
+                      PlatformUtils.platformName,
+                      style: TextStyle(
+                        color: PlatformUtils.platformColor,
+                        fontSize: ResponsiveUtils.getResponsiveFontSize(context, 12),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-
-          // Messages Section
-          Expanded(
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Real-time Messages',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+          SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 20)),
+          
+          // Email Verification Status
+          if (user?.email != null)
+            Container(
+              padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 12)),
+              decoration: BoxDecoration(
+                color: _isEmailVerified ? Colors.green.shade50 : Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(PlatformUtils.platformBorderRadius),
+                border: Border.all(
+                  color: _isEmailVerified ? Colors.green.shade200 : Colors.orange.shade200,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    _isEmailVerified ? Icons.verified : Icons.warning,
+                    color: _isEmailVerified ? Colors.green : Colors.orange,
+                    size: ResponsiveUtils.getResponsiveIconSize(context, 20),
+                  ),
+                  SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                  Expanded(
+                    child: ResponsiveText(
+                      _isEmailVerified ? 'Email Verified' : 'Email Not Verified',
+                      style: TextStyle(
+                        color: _isEmailVerified ? Colors.green.shade700 : Colors.orange.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: _isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _messages.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No messages yet.\nSend your first message below!',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              itemCount: _messages.length,
-                              itemBuilder: (context, index) {
-                                final message = _messages[index];
-                                final isCurrentUser = message['userId'] == user?.uid;
-                                
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  child: ListTile(
-                                    leading: CircleAvatar(
-                                      backgroundColor: isCurrentUser 
-                                          ? Colors.blue 
-                                          : Colors.grey,
-                                      child: Text(
-                                        (message['userEmail'] ?? 'U')[0].toUpperCase(),
-                                        style: const TextStyle(color: Colors.white),
-                                      ),
-                                    ),
-                                    title: Text(message['text'] ?? ''),
-                                    subtitle: Text(
-                                      '${message['userEmail'] ?? 'Anonymous'} • ${_formatTimestamp(message['timestamp'])}',
-                                    ),
-                                    trailing: isCurrentUser
-                                        ? const Icon(Icons.person, color: Colors.blue)
-                                        : null,
-                                  ),
-                                );
-                              },
+                  if (!_isEmailVerified)
+                    PlatformButton(
+                      onPressed: () async {
+                        await FirebaseService.sendEmailVerification();
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Verification email sent!'),
+                              backgroundColor: Colors.green,
                             ),
-                ),
-              ],
+                          );
+                        }
+                      },
+                      isPrimary: false,
+                      child: ResponsiveText(
+                        'Verify',
+                        style: TextStyle(
+                          fontSize: ResponsiveUtils.getResponsiveFontSize(context, 12),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-
-          // Message Input
+          
+          SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 16)),
+          
+          // Firebase Connection Status
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 12)),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              border: Border(top: BorderSide(color: Colors.grey.shade300)),
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(PlatformUtils.platformBorderRadius),
+              border: Border.all(color: Colors.green.shade200),
             ),
             child: Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: const InputDecoration(
-                      hintText: 'Type a message...',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    maxLines: null,
-                    onSubmitted: (_) => _sendMessage(),
+                Icon(
+                  Icons.cloud_done, 
+                  color: Colors.green, 
+                  size: ResponsiveUtils.getResponsiveIconSize(context, 20),
+                ),
+                SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                ResponsiveText(
+                  'Firebase Connected',
+                  style: TextStyle(
+                    color: Colors.green,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(width: 8),
-                FloatingActionButton.small(
-                  onPressed: _sendMessage,
-                  child: const Icon(Icons.send),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessagesSection(BuildContext context) {
+    return PlatformCard(
+      margin: ResponsiveUtils.getResponsiveMargin(context),
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 20)),
+            decoration: BoxDecoration(
+              color: PlatformUtils.platformColor.withOpacity(0.05),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(PlatformUtils.platformBorderRadius),
+                topRight: Radius.circular(PlatformUtils.platformBorderRadius),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 8)),
+                  decoration: BoxDecoration(
+                    color: PlatformUtils.platformColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(PlatformUtils.platformBorderRadius),
+                  ),
+                  child: Icon(
+                    Icons.chat,
+                    color: PlatformUtils.platformColor,
+                    size: ResponsiveUtils.getResponsiveIconSize(context, 20),
+                  ),
+                ),
+                SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                ResponsiveText(
+                  'Real-time Messages',
+                  style: TextStyle(
+                    fontSize: ResponsiveUtils.getResponsiveFontSize(context, 18),
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1F2937),
+                  ),
                 ),
               ],
+            ),
+          ),
+          Expanded(
+            child: _isLoading
+                ? Center(
+                    child: CircularProgressIndicator(
+                      color: const Color(0xFF6366F1),
+                    ),
+                  )
+                : _messages.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.chat_bubble_outline,
+                              size: ResponsiveUtils.getResponsiveIconSize(context, 64),
+                              color: Colors.grey.shade400,
+                            ),
+                            SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 16)),
+                            ResponsiveText(
+                              'No messages yet',
+                              style: TextStyle(
+                                fontSize: ResponsiveUtils.getResponsiveFontSize(context, 18),
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                            SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 8)),
+                            ResponsiveText(
+                              'Send your first message below!',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 16)),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, index) {
+                          final message = _messages[index];
+                          final user = FirebaseService.currentUser;
+                          final isCurrentUser = message['userId'] == user?.uid;
+                          
+                          return Container(
+                            margin: EdgeInsets.only(bottom: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                            child: Row(
+                              mainAxisAlignment: isCurrentUser 
+                                  ? MainAxisAlignment.end 
+                                  : MainAxisAlignment.start,
+                              children: [
+                                if (!isCurrentUser) ...[
+                                  CircleAvatar(
+                                    radius: ResponsiveUtils.getResponsiveSpacing(context, 16),
+                                    backgroundColor: Colors.grey.shade300,
+                                    child: Text(
+                                      (message['userEmail'] ?? 'U')[0].toUpperCase(),
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: ResponsiveUtils.getResponsiveFontSize(context, 12),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 8)),
+                                ],
+                                Flexible(
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: ResponsiveUtils.getResponsiveSpacing(context, 16),
+                                      vertical: ResponsiveUtils.getResponsiveSpacing(context, 12),
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isCurrentUser 
+                                          ? const Color(0xFF6366F1)
+                                          : Colors.grey.shade100,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        ResponsiveText(
+                                          message['text'] ?? '',
+                                          style: TextStyle(
+                                            color: isCurrentUser 
+                                                ? Colors.white 
+                                                : Colors.black87,
+                                            fontSize: ResponsiveUtils.getResponsiveFontSize(context, 14),
+                                          ),
+                                        ),
+                                        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 4)),
+                                        ResponsiveText(
+                                          _formatTimestamp(message['timestamp']),
+                                          style: TextStyle(
+                                            color: isCurrentUser 
+                                                ? Colors.white70 
+                                                : Colors.grey.shade600,
+                                            fontSize: ResponsiveUtils.getResponsiveFontSize(context, 12),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                if (isCurrentUser) ...[
+                                  SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 8)),
+                                  CircleAvatar(
+                                    radius: ResponsiveUtils.getResponsiveSpacing(context, 16),
+                                    backgroundColor: const Color(0xFF6366F1),
+                                    child: Icon(
+                                      Icons.person,
+                                      color: Colors.white,
+                                      size: ResponsiveUtils.getResponsiveIconSize(context, 16),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessageInput(BuildContext context) {
+    return PlatformCard(
+      margin: ResponsiveUtils.getResponsiveMargin(context),
+      child: Row(
+        children: [
+          Expanded(
+            child: PlatformTextField(
+              controller: _messageController,
+              hintText: 'Type a message...',
+              maxLines: null,
+              onSubmitted: (_) => _sendMessage(),
+            ),
+          ),
+          SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+          PlatformButton(
+            onPressed: _sendMessage,
+            child: Icon(
+              Icons.send, 
+              color: Colors.white,
+              size: ResponsiveUtils.getResponsiveIconSize(context, 20),
             ),
           ),
         ],

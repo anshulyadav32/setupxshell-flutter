@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import '../services/firebase_service.dart';
+import '../utils/responsive_utils.dart';
+import '../widgets/responsive_layout.dart';
 import 'signup_page.dart';
 import 'otp_verification_page.dart';
 
@@ -177,197 +179,360 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 40),
-              // Logo and Title
-              const Icon(
-                Icons.lock_outline,
-                size: 80,
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Welcome Back',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Sign in to your account',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 40),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF6366F1).withOpacity(0.1),
+              const Color(0xFF8B5CF6).withOpacity(0.1),
+              const Color(0xFFEC4899).withOpacity(0.1),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: ResponsiveLayout(
+            mobile: _buildMobileLayout(context),
+            tablet: _buildTabletLayout(context),
+            desktop: _buildDesktopLayout(context),
+          ),
+        ),
+      ),
+    );
+  }
 
-              // Error Message
-              if (_errorMessage.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.red.shade200),
-                  ),
-                  child: Text(
+  Widget _buildMobileLayout(BuildContext context) {
+    return SingleChildScrollView(
+      padding: ResponsiveUtils.getResponsivePadding(context),
+      child: ResponsiveContainer(
+        child: ResponsiveCard(
+          child: _buildLoginForm(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabletLayout(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: ResponsiveUtils.getResponsivePadding(context),
+        child: ResponsiveContainer(
+          maxWidth: MediaQuery.of(context).size.width * 0.7,
+          child: ResponsiveCard(
+            child: _buildLoginForm(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: ResponsiveUtils.getResponsivePadding(context),
+        child: ResponsiveContainer(
+          maxWidth: MediaQuery.of(context).size.width * 0.5,
+          child: ResponsiveCard(
+            child: _buildLoginForm(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoginForm(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 20),
+        // Logo and Title
+        Container(
+          padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 20)),
+          decoration: BoxDecoration(
+            color: const Color(0xFF6366F1).withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.security,
+            size: ResponsiveUtils.getResponsiveIconSize(context, 60),
+            color: const Color(0xFF6366F1),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 32)),
+        ResponsiveText(
+          'Welcome Back',
+          style: TextStyle(
+            fontSize: ResponsiveUtils.getResponsiveFontSize(context, 32),
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF1F2937),
+          ),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 8)),
+        ResponsiveText(
+          'Sign in to your account',
+          style: TextStyle(
+            fontSize: ResponsiveUtils.getResponsiveFontSize(context, 16),
+            color: const Color(0xFF6B7280),
+          ),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 40)),
+
+        // Error Message
+        if (_errorMessage.isNotEmpty)
+          Container(
+            padding: EdgeInsets.all(ResponsiveUtils.getResponsiveSpacing(context, 16)),
+            margin: EdgeInsets.only(bottom: ResponsiveUtils.getResponsiveSpacing(context, 24)),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.red.shade200),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
+                SizedBox(width: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+                Expanded(
+                  child: ResponsiveText(
                     _errorMessage,
-                    style: TextStyle(color: Colors.red.shade700),
-                  ),
-                ),
-
-              // Email Field
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.email),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Password Field
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: Icon(Icons.lock),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Sign In Button
-              ElevatedButton(
-                onPressed: _isLoading ? null : _signInWithEmail,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: _isLoading
-                    ? const CircularProgressIndicator()
-                    : const Text('Sign In'),
-              ),
-              const SizedBox(height: 16),
-
-              // Divider
-              const Row(
-                children: [
-                  Expanded(child: Divider()),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR'),
-                  ),
-                  Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Google Sign In Button
-              OutlinedButton.icon(
-                onPressed: _isLoading ? null : _signInWithGoogle,
-                icon: const Icon(Icons.g_mobiledata, color: Colors.red),
-                label: const Text('Continue with Google'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Phone Number Section
-              const Text(
-                'Or sign in with phone number',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-
-              // Phone Number Field
-              Row(
-                children: [
-                  CountryCodePicker(
-                    onChanged: (country) {
-                      setState(() {
-                        _selectedCountryCode = country.dialCode!;
-                      });
-                    },
-                    initialSelection: 'US',
-                    favorite: const ['+1', 'US'],
-                    showCountryOnly: false,
-                    showOnlyCountryWhenClosed: false,
-                    alignLeft: false,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        border: OutlineInputBorder(),
-                      ),
+                    style: TextStyle(
+                      color: Colors.red.shade700,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Send OTP Button
-              ElevatedButton.icon(
-                onPressed: _isLoading ? null : _sendPhoneOTP,
-                icon: const Icon(Icons.sms),
-                label: const Text('Send SMS OTP'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: Colors.green,
                 ),
-              ),
-              const SizedBox(height: 16),
+              ],
+            ),
+          ),
 
-              // Email OTP Button
-              OutlinedButton.icon(
-                onPressed: _isLoading ? null : _sendEmailOTP,
-                icon: const Icon(Icons.email, color: Colors.orange),
-                label: const Text('Send Email Link'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: const BorderSide(color: Colors.orange),
-                ),
-              ),
-              const SizedBox(height: 24),
+        // Email Field
+        TextField(
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(
+            labelText: 'Email',
+            prefixIcon: Icon(Icons.email_outlined),
+            hintText: 'Enter your email',
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.getResponsiveSpacing(context, 16),
+              vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+            ),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 20)),
 
-              // Sign Up Link
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Don't have an account? "),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const SignUpPage(),
-                        ),
-                      );
-                    },
-                    child: const Text('Sign Up'),
+        // Password Field
+        TextField(
+          controller: _passwordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: 'Password',
+            prefixIcon: Icon(Icons.lock_outline),
+            hintText: 'Enter your password',
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.getResponsiveSpacing(context, 16),
+              vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+            ),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 32)),
+
+        // Sign In Button
+        ResponsiveButton(
+          onPressed: _isLoading ? null : _signInWithEmail,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF6366F1),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: _isLoading
+              ? SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
-                ],
+                )
+              : ResponsiveText(
+                  'Sign In',
+                  style: TextStyle(
+                    fontSize: ResponsiveUtils.getResponsiveFontSize(context, 16),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 24)),
+
+        // Divider
+        Row(
+          children: [
+            Expanded(
+              child: Divider(
+                color: Colors.grey.shade300,
+                thickness: 1,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: ResponsiveUtils.getResponsiveSpacing(context, 16)),
+              child: ResponsiveText(
+                'OR',
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Divider(
+                color: Colors.grey.shade300,
+                thickness: 1,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 24)),
+
+        // Google Sign In Button
+        OutlinedButton.icon(
+          onPressed: _isLoading ? null : _signInWithGoogle,
+          icon: Icon(Icons.g_mobiledata, color: Colors.red, size: 20),
+          label: ResponsiveText(
+            'Continue with Google',
+            style: TextStyle(fontWeight: FontWeight.w500),
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(
+              vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+            ),
+            side: BorderSide(color: Colors.grey.shade300),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 24)),
+
+        // Phone Number Section
+        ResponsiveText(
+          'Or sign in with phone number',
+          style: TextStyle(
+            fontSize: ResponsiveUtils.getResponsiveFontSize(context, 16),
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF1F2937),
+          ),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 20)),
+
+        // Phone Number Field
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              CountryCodePicker(
+                onChanged: (country) {
+                  setState(() {
+                    _selectedCountryCode = country.dialCode!;
+                  });
+                },
+                initialSelection: 'US',
+                favorite: const ['+1', 'US'],
+                showCountryOnly: false,
+                showOnlyCountryWhenClosed: false,
+                alignLeft: false,
+                padding: EdgeInsets.symmetric(horizontal: ResponsiveUtils.getResponsiveSpacing(context, 12)),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    hintText: 'Phone Number',
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveUtils.getResponsiveSpacing(context, 16),
+                      vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
         ),
-      ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 20)),
+
+        // Send OTP Button
+        ElevatedButton.icon(
+          onPressed: _isLoading ? null : _sendPhoneOTP,
+          icon: Icon(Icons.sms, size: 20),
+          label: ResponsiveText('Send SMS OTP'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(
+              vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 16)),
+
+        // Email OTP Button
+        OutlinedButton.icon(
+          onPressed: _isLoading ? null : _sendEmailOTP,
+          icon: Icon(Icons.email, color: Colors.orange, size: 20),
+          label: ResponsiveText('Send Email Link'),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(
+              vertical: ResponsiveUtils.getResponsiveSpacing(context, 16),
+            ),
+            side: BorderSide(color: Colors.orange),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.getResponsiveSpacing(context, 32)),
+
+        // Sign Up Link
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ResponsiveText(
+              "Don't have an account? ",
+              style: TextStyle(
+                color: Colors.grey.shade600,
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const SignUpPage(),
+                  ),
+                );
+              },
+              child: ResponsiveText(
+                'Sign Up',
+                style: TextStyle(
+                  color: const Color(0xFF6366F1),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
