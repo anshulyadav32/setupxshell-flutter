@@ -1,0 +1,35 @@
+{
+  "auth": {
+    "signInMethods": [
+      {
+        "providerId": "password",
+        "enabled": true,
+        "enableEmailLinkSignin": true,
+        "passwordPolicyEnforcementState": "OFF"
+      },
+      {
+        "providerId": "phone",
+        "enabled": true,
+        "testPhoneNumbers": {}
+      },
+      {
+        "providerId": "google.com",
+        "enabled": true,
+        "clientId": "YOUR_GOOGLE_CLIENT_ID",
+        "clientSecret": "YOUR_GOOGLE_CLIENT_SECRET"
+      }
+    ],
+    "authorizedDomains": [
+      "localhost",
+      "setup-x-shell-flutter.firebaseapp.com",
+      "setup-x-shell-flutter.web.app"
+    ],
+    "blockingFunctions": {},
+    "mfa": {
+      "state": "DISABLED"
+    },
+    "passwordPolicyConfig": {
+      "enforcementState": "OFF"
+    }
+  }
+}
